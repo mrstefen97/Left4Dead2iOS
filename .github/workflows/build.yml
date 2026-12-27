@@ -1,0 +1,36 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Staging Script
+        run: |
+          python3 stage.py
+
+      - name: Build with Xcode
+        run: |
+          xcodebuild -project ios-app/Left4Dead2.xcodeproj -scheme Left4Dead2 -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO clean build
+
+      - name: Package into IPA
+        run: |
+          mkdir Payload
+          find . -name "Left4Dead2.app" -exec cp -r {} Payload/ \;
+          zip -r Left4Dead2.ipa Payload/
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Left4Dead2-Unsigned-IPA
+          path: Left4Dead2.ipa
