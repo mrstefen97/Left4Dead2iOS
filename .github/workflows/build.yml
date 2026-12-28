@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13-large
+    runs-on: macos-latest-large
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
